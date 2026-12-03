@@ -1,0 +1,142 @@
+import java.util.Scanner;
+import java.util.ArrayList;
+
+abstract class Person {
+    private String studentID;
+    private String studentName;
+
+    public Person(String studentID, String studentName) {
+        this.studentID = studentID;
+        this.studentName = studentName;
+    }
+
+    public String getStudentID() {
+        return studentID;
+    }
+
+    public String getStudentName() {
+        return studentName;
+    }
+
+    public abstract void displayDetails();
+}
+
+interface Enrollable {
+    void enroll();
+}
+
+class Student extends Person implements Enrollable {
+
+    public Student(String studentID, String studentName) {
+        super(studentID, studentName);
+    }
+
+    public void displayDetails() {
+        System.out.println("Student ID: " + getStudentID());
+        System.out.println("Student Name: " + getStudentName());
+    }
+
+    public void enroll() {
+        System.out.println("Student " + getStudentName() + " successfully enrolled.");
+    }
+
+    public boolean equals(Object obj) {
+        if (obj instanceof Student) {
+            Student other = (Student) obj;
+            return getStudentID().equals(other.getStudentID());
+        }
+        return false;
+    }
+
+    public int hashCode() {
+        return getStudentID().hashCode();
+    }
+}
+
+class CourseFullException extends Exception {
+    public CourseFullException(String message) {
+        super(message);
+    }
+}
+
+class Course {
+    private String courseCode;
+    private String courseName;
+    private int maxCapacity;
+    private ArrayList<Student> enrolledStudents = new ArrayList<Student>();
+
+    public Course(String courseCode, String courseName, int maxCapacity) {
+        this.courseCode = courseCode;
+        this.courseName = courseName;
+        this.maxCapacity = maxCapacity;
+    }
+
+    public void displayCourseInfo() {
+        System.out.println("Course Code: " + courseCode);
+        System.out.println("Course Name: " + courseName);
+        System.out.println("Maximum Capacity: " + maxCapacity);
+    }
+
+    public void enrollStudent(Student student) throws CourseFullException {
+        if (enrolledStudents.contains(student)) {
+            System.out.println("ERROR: Student " + student.getStudentName() + " is already enrolled.");
+        } else if (enrolledStudents.size() >= maxCapacity) {
+            throw new CourseFullException("Course is already full.\nUnable to enroll " + student.getStudentName() + ".");
+        } else {
+            enrolledStudents.add(student);
+            student.enroll();
+        }
+    }
+
+    public void displayStudents() {
+        System.out.println("ENROLLED STUDENTS");
+        System.out.println();
+        for (Student s : enrolledStudents) {
+            s.displayDetails();
+            System.out.println();
+        }
+    }
+
+    public int getAvailableSlots() {
+        return maxCapacity - enrolledStudents.size();
+    }
+}
+
+public class EQUALOPERRATOR {
+    public static void main(String[] args) {
+        Course course = new Course("CC101", "Object-Oriented Programming", 2);
+
+        Student s1 = new Student("2026-001", "Ana Santos");
+        Student s2 = new Student("2026-002", "Mark Reyes");
+        Student s3 = new Student("2026-003", "John Cruz");
+
+        System.out.println("===== COURSE ENROLLMENT SYSTEM =====");
+        System.out.println();
+        course.displayCourseInfo();
+        System.out.println();
+        System.out.println("ENROLLMENT PROCESS");
+
+        try {
+            System.out.println();
+            course.enrollStudent(s1);
+            System.out.println();
+            course.enrollStudent(s2);
+            System.out.println();
+            course.enrollStudent(s1);
+            System.out.println();
+            course.enrollStudent(s3);
+        } catch (CourseFullException e) {
+            System.out.println("ERROR: " + e.getMessage());
+        }
+
+        System.out.println();
+        System.out.println("----------------------------------");
+        System.out.println();
+        course.displayStudents();
+        System.out.println("----------------------------------");
+        System.out.println();
+        System.out.println("Available Slots: " + course.getAvailableSlots());
+        System.out.println();
+        System.out.println("ENROLLMENT PROCESS COMPLETED.");
+    }
+}
